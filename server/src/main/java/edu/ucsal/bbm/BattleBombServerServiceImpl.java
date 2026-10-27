@@ -16,11 +16,11 @@ public final class BattleBombServerServiceImpl extends UnicastRemoteObject imple
     private final Map<UUID, BattleBombGame> games = new ConcurrentHashMap<>();
 
     public BattleBombServerServiceImpl() throws RemoteException {
-        super();
+        super(1099);
     }
 
     @Override
-    public void registerPlayer(String name) throws RemoteException {
+    public BattleBombPair<Player, BattleBombGame> registerPlayer(String name) throws RemoteException {
 
         final var game = getAvailableGame();
 
@@ -35,6 +35,8 @@ public final class BattleBombServerServiceImpl extends UnicastRemoteObject imple
         players.put(uniqueId, player);
 
         IO.println("Player registered: " + player.toJson());
+
+        return new BattleBombPair<>(player, game);
 
     }
 

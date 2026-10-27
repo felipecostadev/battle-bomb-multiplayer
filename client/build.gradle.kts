@@ -31,3 +31,21 @@ tasks.shadowJar {
         attributes["Main-Class"] = "Client"
     }
 }
+
+tasks.register<Exec>("jpackage") {
+    dependsOn(tasks.shadowJar)
+
+    val archiveFileName = tasks.shadowJar.get().archiveFileName.get()
+
+    commandLine(
+        "jpackage",
+        "--type", "app-image",
+        "--input", "build/libs",
+        "--main-jar", archiveFileName,
+        "--main-class", "Client",
+        "--name", "Battle Bomb Multiplayer",
+        "--dest", "build/dist",
+        "--icon", "src/main/resources/icon.ico"
+        // "--win-console",   // descomenta pra ver erros no console
+    )
+}

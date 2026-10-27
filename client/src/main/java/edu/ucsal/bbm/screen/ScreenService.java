@@ -1,5 +1,6 @@
 package edu.ucsal.bbm.screen;
 
+import edu.ucsal.bbm.BattleBombGame;
 import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import lombok.Getter;
@@ -64,8 +65,8 @@ public final class ScreenService {
 
     }
 
-    public void showGame(String name) {
-        show(new GameScreen(this, name));
+    public void showGame(BattleBombGame battleBombGame) {
+        show(new GameScreen(this, battleBombGame));
     }
 
 }

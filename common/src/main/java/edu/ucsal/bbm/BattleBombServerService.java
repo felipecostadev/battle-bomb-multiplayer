@@ -6,10 +6,11 @@ import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public interface BattleBombServerService extends Remote {
 
-    void registerPlayer(String name) throws RemoteException;
+    BattleBombPair<Player, BattleBombGame> registerPlayer(String name) throws RemoteException;
 
     void unregisterPlayer(UUID uniqueId) throws RemoteException;
 

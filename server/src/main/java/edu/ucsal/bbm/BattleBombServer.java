@@ -8,6 +8,8 @@ void main() {
 
     try {
 
+        //System.setProperty("java.rmi.server.hostname", "191.234.200.119");
+
         final var registry = LocateRegistry.createRegistry(1099);
 
         final var battleBombServerServiceImpl = new BattleBombServerServiceImpl();

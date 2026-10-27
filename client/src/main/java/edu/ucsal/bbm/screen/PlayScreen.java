@@ -35,7 +35,13 @@ public final class PlayScreen implements Screen {
 
         final var searchMatch = Element.createButton("PROCURAR PARTIDA", this::searchMatch);
 
-        final var back = Element.createButton("VOLTAR", screenService::showMain);
+        final var back = Element.createButton("VOLTAR", () -> {
+
+            statusLabel.setText("");
+
+            screenService.showMain();
+
+        });
 
         root.getChildren().addAll(enterName, nickField, statusLabel, searchMatch, back);
 
@@ -50,6 +56,8 @@ public final class PlayScreen implements Screen {
             return;
         }
 
+        final var delay = new PauseTransition(Duration.seconds(0.5D));
+
         statusLabel.setText("Procurando partida...");
 
         try {
@@ -58,24 +66,27 @@ public final class PlayScreen implements Screen {
 
             final var battleBombServerService = (BattleBombServerService) registry.lookup("BattleBombServerService");
 
-            battleBombServerService.registerPlayer(name);
-
-            final var delay = new PauseTransition(Duration.seconds(0.5D));
+            final var battleBombPair = battleBombServerService.registerPlayer(name);
 
             delay.setOnFinished(ignore -> {
 
                 statusLabel.setText("");
 
-                screenService.showGame(name);
+                screenService.showGame(battleBombPair.right());
 
             });
 
-            delay.play();
-
         } catch (Exception e) {
+
             BattleBomb.LOGGER.log(Level.SEVERE, "Error find match.", e);
+
             statusLabel.setText("Nenhum servidor encontrado!");
+
+            delay.setOnFinished(ignore -> statusLabel.setText(""));
+
         }
+
+        delay.play();
 
     }
 
