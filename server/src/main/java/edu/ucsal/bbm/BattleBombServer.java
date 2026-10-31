@@ -1,25 +1,32 @@
-import edu.ucsal.bbm.BattleBomb;
-import edu.ucsal.bbm.BattleBombServerServiceImpl;
+package edu.ucsal.bbm;
 
 import java.rmi.registry.LocateRegistry;
 import java.util.logging.Level;
 
-void main() {
+public final class BattleBombServer {
 
-    try {
+    public static void main(String[] args) {
 
-        //System.setProperty("java.rmi.server.hostname", "191.234.200.119");
+        try {
 
-        final var registry = LocateRegistry.createRegistry(1099);
+           // System.setProperty("java.rmi.server.hostname", "");
 
-        final var battleBombServerServiceImpl = new BattleBombServerServiceImpl();
+            final var registry = LocateRegistry.createRegistry(1099);
 
-        registry.rebind("BattleBombServerService", battleBombServerServiceImpl);
+            final var battleBombChatServiceImpl = new BattleBombChatServiceImpl();
+            final var battleBombPlayerServiceImpl = new BattleBombPlayerServiceImpl();
+            final var battleBombServerServiceImpl = new BattleBombServerServiceImpl();
 
-        IO.println("Battle Bomb server started successfully!");
+            registry.rebind("BattleBombChatService", battleBombChatServiceImpl);
+            registry.rebind("BattleBombPlayerService", battleBombPlayerServiceImpl);
+            registry.rebind("BattleBombServerService", battleBombServerServiceImpl);
 
-    } catch (Exception e) {
-        BattleBomb.LOGGER.log(Level.SEVERE, "Error starting server", e);
+            System.out.println("Battle Bomb server started successfully!");
+
+        } catch (Exception e) {
+            BattleBomb.LOGGER.log(Level.SEVERE, "Error starting server", e);
+        }
+
     }
 
 }

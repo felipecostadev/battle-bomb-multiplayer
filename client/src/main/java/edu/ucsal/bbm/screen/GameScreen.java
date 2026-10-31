@@ -1,6 +1,8 @@
 package edu.ucsal.bbm.screen;
 
+import edu.ucsal.bbm.BattleBomb;
 import edu.ucsal.bbm.BattleBombGame;
+import edu.ucsal.bbm.BattleBombServices;
 import edu.ucsal.bbm.BattleBombTimer;
 import edu.ucsal.bbm.dialog.ChatDialog;
 import javafx.geometry.Insets;
@@ -9,30 +11,24 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
-import java.io.IOException;
+import java.util.UUID;
+import java.util.logging.Level;
+
+import static edu.ucsal.bbm.BattleBomb.SCREEN_HEIGHT;
+import static edu.ucsal.bbm.BattleBomb.SCREEN_WIDTH;
+import static edu.ucsal.bbm.client.ClientApp.TANK_IMAGES;
+import static edu.ucsal.bbm.client.ClientApp.TANK_SIZE;
 
 public final class GameScreen implements Screen {
 
-    private static final int LARGURA = ScreenService.LARGURA;
-    private static final int ALTURA = ScreenService.ALTURA;
-
-    /** Largura do tanque na tela (a altura segue a proporcao da imagem). */
-    private static final double TANK_SIZE = 64;
-
-    /**
-     * Ajuste de rotacao da imagem, em graus.
-     * 0 = a imagem original aponta para CIMA.
-     * Se ela apontar para a direita use -90 (ou 90 se estiver invertido); para baixo, 180; para a esquerda, 90.
-     */
-    private static final double IMAGE_ROTATION_OFFSET = 0;
-
     private final ScreenService screenManager;
+
+    private final UUID uniqueId;
 
     private final BattleBombGame battleBombGame;
 
@@ -41,24 +37,14 @@ public final class GameScreen implements Screen {
     private final BattleBombTimer gameLoop;
     private final ChatDialog chatDialog;
 
-    private final Image tankBlue = loadImage("/tank_blue.png");
-    private final Image tankRed = loadImage("/tank_red.png");
-
     private Scene scene;
 
-    private double xJogador1 = 150;
-    private double yJogador1 = ALTURA / 2.0;
-    private double anguloJogador1 = -90;
-
-    private double anguloJogador2 = 90;
-    private int vidaJogador1 = 87;
-    private int vidaJogador2 = 100;
-
-    public GameScreen(ScreenService screenManager, BattleBombGame battleBombGame) {
+    public GameScreen(ScreenService screenManager, BattleBombGame battleBombGame, UUID uniqueId) {
         this.screenManager = screenManager;
         this.battleBombGame = battleBombGame;
+        this.uniqueId = uniqueId;
 
-        final var canvas = new Canvas(LARGURA, ALTURA);
+        final var canvas = new Canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
 
         this.graphicsContext = canvas.getGraphicsContext2D();
         this.chatDialog = new ChatDialog(this::sendChatMessage);
@@ -83,10 +69,12 @@ public final class GameScreen implements Screen {
         registerMouse(scene);
 
         gameLoop.start();
+
     }
 
     @Override
     public void hide() {
+
         gameLoop.stop();
 
         if (scene != null) {
@@ -96,12 +84,20 @@ public final class GameScreen implements Screen {
 
     }
 
-    private void sendChatMessage(String text) {
+    private void sendChatMessage(String message) {
 
-        // TODO: enviar o texto para o servidor (stub).
-        // Provisorio: mostra a propria mensagem na tela.
-        // As mensagens dos OUTROS jogadores entram com chatBox.addMessage(autor, texto).
-        chatDialog.addMessage("maridao", text);
+        try {
+
+            final var player = BattleBombServices.playerService().getPlayer(uniqueId);
+
+            if (player == null)
+                return;
+
+            chatDialog.addMessage(player.getName(), message);
+
+        } catch (Exception e) {
+            BattleBomb.LOGGER.log(Level.SEVERE, "Error sending chat message", e);
+        }
 
     }
 
@@ -117,20 +113,44 @@ public final class GameScreen implements Screen {
             if (code == KeyCode.ENTER)
                 chatDialog.open();
 
-            if (code == KeyCode.W || code == KeyCode.UP)
-                yJogador1 -= 5; // TODO: ir para cima
+            try {
 
-            if (code == KeyCode.A || code == KeyCode.LEFT)
-                xJogador1 -= 5; //anguloJogador1 -= 5; // TODO: ir para a esquerda
+                final var playerService = BattleBombServices.playerService();
+                final var player = playerService.getPlayer(uniqueId);
 
-            if (code == KeyCode.S || code == KeyCode.DOWN)
-                yJogador1 += 5; // TODO: ir para baixo
+                if (player == null)
+                    return;
 
-            if (code == KeyCode.D || code == KeyCode.RIGHT)
-                xJogador1 += 5; // TODO: ir para a direita
+                final var team = player.getTeam();
 
-            if (code == KeyCode.SPACE)
-                anguloJogador1 += 5; // TODO: girar o canhao para a direita)
+                if (team == null)
+                    return;
+
+                final var mapPosition = team.getMapPosition();
+
+                if (code == KeyCode.W || code == KeyCode.UP)
+                    mapPosition.subtract(0.0F, 5.0F, 0.0F); // TODO: ir para cima
+
+                if (code == KeyCode.A || code == KeyCode.LEFT)
+                    mapPosition.subtract(5.0F, 0.0F, 0.0F); // TODO: ir para a esquerda
+
+                if (code == KeyCode.S || code == KeyCode.DOWN)
+                    mapPosition.add(0.0F, 5.0F, 0.0F); // TODO: ir para baixo
+
+                if (code == KeyCode.D || code == KeyCode.RIGHT)
+                    mapPosition.add(5.0F, 0.0F, 0.0F); // TODO: ir para a direita
+
+                if (code == KeyCode.Q)
+                    mapPosition.subtract(0.0F, 0.0F, 5.0F);
+
+                if (code == KeyCode.SPACE)
+                    mapPosition.add(0.0F, 0.0F, 5.0F);
+
+                playerService.updatePlayer(player);
+
+            } catch (Exception e) {
+                BattleBomb.LOGGER.log(Level.SEVERE, "Error.", e);
+            }
 
             if (code == KeyCode.ESCAPE)
                 screenManager.showMain();
@@ -166,69 +186,80 @@ public final class GameScreen implements Screen {
 
     }
 
-    private void draw(GraphicsContext gc) {
+    private void draw(GraphicsContext graphicsContext) {
 
-        gc.setFill(Color.BLACK);
-        gc.fillRect(0, 0, LARGURA, ALTURA);
+        graphicsContext.setFill(Color.BLACK);
+        graphicsContext.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
-        // jogador 1 = azul (esquerda), jogador 2 = vermelho (direita)
-        canhao(gc, xJogador1, yJogador1, anguloJogador1, tankBlue, Color.web("#3A6FE8"));
-        canhao(gc, LARGURA - 150, ALTURA / 2.0, anguloJogador2, tankRed, Color.web("#E83A3A"));
+        for (final var uniqueId : battleBombGame.getPlayers()) {
 
-        barraVida(gc, 20, 20, vidaJogador1);
-        barraVida(gc, LARGURA - 180, 20, vidaJogador2);
+            try {
 
-        gc.setFill(Color.WHITE);
-        gc.setFont(Font.font(16));
-        gc.fillText("maridao", 20, 55);
+                final var player = BattleBombServices.playerService().getPlayer(uniqueId);
+
+                if (player == null)
+                    continue;
+
+                final var team = player.getTeam();
+
+                if (team == null)
+                    continue;
+
+                final var mapPosition = team.getMapPosition();
+
+                final var healthPosition = team.getHealthPosition();
+
+                createTank(graphicsContext, mapPosition.getX(), mapPosition.getY(), mapPosition.getAngle(), team.getImageId(), Color.web(team.getColor()));
+
+                createHealthBar(graphicsContext, healthPosition.getX(), healthPosition.getY(), player.getHealth());
+
+                graphicsContext.setFill(Color.WHITE);
+                graphicsContext.setFont(Font.font(16));
+                graphicsContext.fillText(player.getName(), healthPosition.getX(), 55);
+
+            } catch (Exception e) {
+                BattleBomb.LOGGER.log(Level.SEVERE, "Error.", e);
+            }
+
+        }
 
     }
 
-    private void canhao(GraphicsContext gc, double x, double y, double graus, Image image, Color fallback) {
-        gc.save();
-        gc.translate(x, y);
-        gc.rotate(graus + 90 + IMAGE_ROTATION_OFFSET);   // 0 = cano para cima
+    private void createTank(GraphicsContext graphicsContext, float x, float y, float angle, byte imageId, Color fallback) {
+
+        graphicsContext.save();
+        graphicsContext.translate(x, y);
+        graphicsContext.rotate(angle + 90);
+
+        final var image = TANK_IMAGES.get(imageId);
 
         if (image != null) {
 
             final var width = TANK_SIZE;
             final var height = TANK_SIZE * image.getHeight() / image.getWidth();
 
-            gc.drawImage(image, -width / 2, -height / 2, width, height);
+            graphicsContext.drawImage(image, -width / 2, -height / 2, width, height);
 
         } else {
 
-            // imagem nao encontrada: desenha o quadrado antigo para o jogo continuar funcionando
-            gc.setFill(fallback);
-            gc.fillRect(-20, -20, 40, 40);  // base
-            gc.setFill(Color.WHITE);
-            gc.fillRect(-4, -36, 8, 30);    // cano
+            graphicsContext.setFill(fallback);
+            graphicsContext.fillRect(-20, -20, 40, 40);
+            graphicsContext.setFill(Color.WHITE);
+            graphicsContext.fillRect(-4, -36, 8, 30);
 
         }
 
-        gc.restore();
+        graphicsContext.restore();
     }
 
-    private void barraVida(GraphicsContext gc, double x, double y, int vida) {
-        gc.setFill(Color.WHITE);
-        gc.fillRect(x, y, 160, 16);                     // fundo
-        gc.setFill(Color.RED);
-        gc.fillRect(x, y, 160 * vida / 100.0, 16);      // vida atual
-        gc.setFill(Color.BLACK);
-        gc.setFont(Font.font(12));
-        gc.fillText(String.valueOf(vida), x + 70, y + 12);
-    }
-
-    private Image loadImage(String path) {
-
-        try (final var resourceAsStream = getClass().getResourceAsStream(path)) {
-
-            return resourceAsStream == null ? null : new Image(resourceAsStream);
-
-        } catch (IOException e) {
-            return null;
-        }
-
+    private void createHealthBar(GraphicsContext graphicsContext, float x, float y, float health) {
+        graphicsContext.setFill(Color.WHITE);
+        graphicsContext.fillRect(x, y, 160, 16);
+        graphicsContext.setFill(Color.RED);
+        graphicsContext.fillRect(x, y, 160 * health / 10.0F, 16);
+        graphicsContext.setFill(Color.BLACK);
+        graphicsContext.setFont(Font.font(12));
+        graphicsContext.fillText(String.valueOf(health), x + 70, y + 12);
     }
 
 }

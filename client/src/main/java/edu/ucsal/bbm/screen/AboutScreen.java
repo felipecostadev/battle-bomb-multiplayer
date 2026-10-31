@@ -5,7 +5,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 
@@ -42,12 +41,12 @@ public final class AboutScreen implements Screen {
 
     private Node title() {
 
-        final var resourceAsStream = getClass().getResourceAsStream("/ucsal.png");
+        final var image = Element.loadImage("/ucsal.png");
 
-        if (resourceAsStream == null)
+        if (image == null)
             return Element.createText("UCSAL", 48);
 
-        final var imageView = new ImageView(new Image(resourceAsStream));
+        final var imageView = new ImageView(image);
 
         imageView.setFitWidth(280);
         imageView.setPreserveRatio(true);

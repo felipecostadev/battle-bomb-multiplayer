@@ -5,10 +5,12 @@ import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import lombok.Getter;
 
-public final class ScreenService {
+import java.util.UUID;
 
-    public static final int LARGURA = 1280;
-    public static final int ALTURA = 720;
+import static edu.ucsal.bbm.BattleBomb.SCREEN_HEIGHT;
+import static edu.ucsal.bbm.BattleBomb.SCREEN_WIDTH;
+
+public final class ScreenService {
 
     @Getter
     private final Scene scene;
@@ -22,7 +24,7 @@ public final class ScreenService {
     private PlayScreen playScreen;
 
     public ScreenService() {
-        this.scene = new Scene(new StackPane(), LARGURA, ALTURA);
+        this.scene = new Scene(new StackPane(), SCREEN_WIDTH, SCREEN_HEIGHT);
     }
 
     public void show(Screen next) {
@@ -65,8 +67,8 @@ public final class ScreenService {
 
     }
 
-    public void showGame(BattleBombGame battleBombGame) {
-        show(new GameScreen(this, battleBombGame));
+    public void showGame(BattleBombGame battleBombGame, UUID uniqueId) {
+        show(new GameScreen(this, battleBombGame, uniqueId));
     }
 
 }

@@ -18,7 +18,7 @@ dependencies {
 }
 
 javafx {
-    version = "25"
+    version = "21"
     modules = listOf("javafx.controls")
 }
 
@@ -28,7 +28,7 @@ application {
 
 tasks.shadowJar {
     manifest {
-        attributes["Main-Class"] = "Client"
+        attributes["Main-Class"] = "edu.ucsal.bbm.client.Client"
     }
 }
 
@@ -42,7 +42,7 @@ tasks.register<Exec>("jpackage") {
         "--type", "app-image",
         "--input", "build/libs",
         "--main-jar", archiveFileName,
-        "--main-class", "Client",
+        "--main-class", "edu.ucsal.bbm.client.Client",
         "--name", "Battle Bomb Multiplayer",
         "--dest", "build/dist",
         "--icon", "src/main/resources/icon.ico"

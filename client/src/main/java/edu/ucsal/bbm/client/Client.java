@@ -1,7 +1,11 @@
-import edu.ucsal.bbm.client.ClientApp;
+package edu.ucsal.bbm.client;
 
-void main() {
+public final class Client {
 
-    ClientApp.boot();
+    public static void main(String[] args) {
+
+        ClientApp.boot(args);
+
+    }
 
 }

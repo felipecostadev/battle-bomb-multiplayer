@@ -1,12 +1,16 @@
 package edu.ucsal.bbm;
 
 import edu.ucsal.bbm.entity.Player;
+import edu.ucsal.bbm.team.BlueTeam;
+import edu.ucsal.bbm.team.RedTeam;
+import edu.ucsal.bbm.team.Team;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.UUID;
 
 @Getter
@@ -18,12 +22,24 @@ public final class BattleBombGame implements Serializable {
 
     private final UUID uniqueId = UUID.randomUUID();
 
+    private final boolean onlyFriends;
+
     private long startTime;
     private long durationTime;
 
     private BattleBombGameState state = BattleBombGameState.WAITING;
 
+    private final ArrayList<Team> teams = new ArrayList<>();
+
     private final ArrayList<UUID> players = new ArrayList<>();
+
+    public BattleBombGame(boolean onlyFriends) {
+        this.onlyFriends = onlyFriends;
+        this.teams.add(new BlueTeam());
+        this.teams.add(new RedTeam());
+
+        Collections.shuffle(this.teams);
+    }
 
     public void start() {
 
@@ -32,11 +48,11 @@ public final class BattleBombGame implements Serializable {
         if (playerCount < 2)
             return;
 
-        startTime = System.currentTimeMillis();
+        this.startTime = System.currentTimeMillis();
 
-        state = BattleBombGameState.MIDDLE_GAME;
+        this.state = BattleBombGameState.MIDDLE_GAME;
 
-        IO.println("Game started (" + uniqueId + ") | Players: " + playerCount);
+        System.out.println("Game started (" + uniqueId + ") | Players: " + playerCount);
 
     }
 
@@ -46,6 +62,12 @@ public final class BattleBombGame implements Serializable {
 
         if (!players.contains(uniqueId))
             players.add(uniqueId);
+
+        final var team = teams.getLast();
+        teams.remove(team);
+
+        if (!player.hasTeam())
+            player.setTeam(team);
 
     }
 

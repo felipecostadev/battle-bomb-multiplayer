@@ -1,7 +1,7 @@
 package edu.ucsal.bbm.screen;
 
 import edu.ucsal.bbm.BattleBomb;
-import edu.ucsal.bbm.BattleBombServerService;
+import edu.ucsal.bbm.BattleBombServices;
 import edu.ucsal.bbm.element.Element;
 import javafx.animation.PauseTransition;
 import javafx.geometry.Pos;
@@ -11,7 +11,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
-import java.rmi.registry.LocateRegistry;
 import java.util.logging.Level;
 
 public final class PlayScreen implements Screen {
@@ -62,17 +61,13 @@ public final class PlayScreen implements Screen {
 
         try {
 
-            final var registry = LocateRegistry.getRegistry("localhost", 1099);
-
-            final var battleBombServerService = (BattleBombServerService) registry.lookup("BattleBombServerService");
-
-            final var battleBombPair = battleBombServerService.registerPlayer(name);
+            final var pair = BattleBombServices.playerService().registerPlayer(name);
 
             delay.setOnFinished(ignore -> {
 
                 statusLabel.setText("");
 
-                screenService.showGame(battleBombPair.right());
+                screenService.showGame(pair.right(), pair.left().getUniqueId());
 
             });
 

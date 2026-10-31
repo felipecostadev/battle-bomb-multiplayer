@@ -1,7 +1,7 @@
 package edu.ucsal.bbm.entity;
 
 import edu.ucsal.bbm.BattleBomb;
-import edu.ucsal.bbm.map.Location;
+import edu.ucsal.bbm.team.Team;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -28,10 +28,14 @@ public final class Player implements Serializable {
 
     private long specialChargerMillis;
 
-    private Location location;
+    private Team team;
 
     public boolean isAlive() {
         return this.health > 0.0F;
+    }
+
+    public boolean hasTeam() {
+        return this.team != null;
     }
 
     public void die() {

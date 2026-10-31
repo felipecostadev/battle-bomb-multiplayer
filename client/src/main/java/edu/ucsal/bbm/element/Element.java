@@ -1,5 +1,6 @@
 package edu.ucsal.bbm.element;
 
+import edu.ucsal.bbm.BattleBomb;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -7,6 +8,10 @@ import javafx.scene.control.TextFormatter;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+
+import java.awt.*;
+import java.io.IOException;
+import java.util.logging.Level;
 
 public final class Element {
 
@@ -51,6 +56,19 @@ public final class Element {
         field.setTextFormatter(new TextFormatter<String>(change -> change.getControlNewText().length() <= maxLength ? change : null));
 
         return field;
+
+    }
+
+    public static javafx.scene.image.Image loadImage(String path) {
+
+        try (final var resourceAsStream = Element.class.getResourceAsStream(path)) {
+
+            return resourceAsStream == null ? null : new javafx.scene.image.Image(resourceAsStream);
+
+        } catch (IOException e) {
+            BattleBomb.LOGGER.log(Level.SEVERE, "Error.", e);
+            return null;
+        }
 
     }
 

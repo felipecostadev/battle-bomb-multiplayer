@@ -1,6 +1,11 @@
 package edu.ucsal.bbm;
 
-public enum BattleBombGameState {
+import lombok.Getter;
+
+import java.io.Serializable;
+
+@Getter
+public enum BattleBombGameState implements Serializable {
 
     WAITING("Aguardando..."),
 
@@ -14,7 +19,4 @@ public enum BattleBombGameState {
         this.name = name;
     }
 
-    public String getName() {
-        return name;
-    }
 }

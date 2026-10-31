@@ -2,6 +2,7 @@ package edu.ucsal.bbm.entity;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
 import java.io.Serial;
 import java.io.Serializable;
@@ -13,6 +14,7 @@ public final class Bullet implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final byte amount;
+    @Setter
+    private byte amount;
 
 }
