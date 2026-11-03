@@ -3,6 +3,7 @@ package edu.ucsal.bbm;
 import edu.ucsal.bbm.util.ChatHistory;
 
 import java.rmi.RemoteException;
+import java.rmi.server.RMIServerSocketFactory;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,10 @@ public final class BattleBombChatServiceImpl extends UnicastRemoteObject impleme
 
     public BattleBombChatServiceImpl() throws RemoteException {
         super(1099);
+    }
+
+    public BattleBombChatServiceImpl(int port, RMIServerSocketFactory serverSocketFactory) throws RemoteException {
+        super(port, null, serverSocketFactory);
     }
 
     @Override

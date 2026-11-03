@@ -1,7 +1,6 @@
 package edu.ucsal.bbm.screen;
 
 import edu.ucsal.bbm.BattleBomb;
-import edu.ucsal.bbm.BattleBombGame;
 import edu.ucsal.bbm.BattleBombServices;
 import edu.ucsal.bbm.BattleBombTimer;
 import edu.ucsal.bbm.dialog.ChatDialog;
@@ -21,16 +20,15 @@ import java.util.logging.Level;
 
 import static edu.ucsal.bbm.BattleBomb.SCREEN_HEIGHT;
 import static edu.ucsal.bbm.BattleBomb.SCREEN_WIDTH;
-import static edu.ucsal.bbm.client.ClientApp.TANK_IMAGES;
-import static edu.ucsal.bbm.client.ClientApp.TANK_SIZE;
+import static edu.ucsal.bbm.BattleBombClientApp.TANK_IMAGES;
+import static edu.ucsal.bbm.BattleBombClientApp.TANK_SIZE;
 
 public final class GameScreen implements Screen {
 
     private final ScreenService screenManager;
 
-    private final UUID uniqueId;
-
-    private final BattleBombGame battleBombGame;
+    private final UUID gameId;
+    private final UUID playerId;
 
     private final StackPane root;
     private final GraphicsContext graphicsContext;
@@ -39,10 +37,10 @@ public final class GameScreen implements Screen {
 
     private Scene scene;
 
-    public GameScreen(ScreenService screenManager, BattleBombGame battleBombGame, UUID uniqueId) {
+    public GameScreen(ScreenService screenManager, UUID gameId, UUID playerId) {
         this.screenManager = screenManager;
-        this.battleBombGame = battleBombGame;
-        this.uniqueId = uniqueId;
+        this.gameId = gameId;
+        this.playerId = playerId;
 
         final var canvas = new Canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
 
@@ -88,7 +86,7 @@ public final class GameScreen implements Screen {
 
         try {
 
-            final var player = BattleBombServices.playerService().getPlayer(uniqueId);
+            final var player = BattleBombServices.playerService().getPlayer(playerId);
 
             if (player == null)
                 return;
@@ -116,7 +114,7 @@ public final class GameScreen implements Screen {
             try {
 
                 final var playerService = BattleBombServices.playerService();
-                final var player = playerService.getPlayer(uniqueId);
+                final var player = playerService.getPlayer(playerId);
 
                 if (player == null)
                     return;
@@ -191,9 +189,14 @@ public final class GameScreen implements Screen {
         graphicsContext.setFill(Color.BLACK);
         graphicsContext.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
-        for (final var uniqueId : battleBombGame.getPlayers()) {
+        try {
 
-            try {
+            final var game = BattleBombServices.serverService().getGame(gameId);
+
+            if (game == null)
+                return;
+
+            for (final var uniqueId : game.getPlayers()) {
 
                 final var player = BattleBombServices.playerService().getPlayer(uniqueId);
 
@@ -217,10 +220,10 @@ public final class GameScreen implements Screen {
                 graphicsContext.setFont(Font.font(16));
                 graphicsContext.fillText(player.getName(), healthPosition.getX(), 55);
 
-            } catch (Exception e) {
-                BattleBomb.LOGGER.log(Level.SEVERE, "Error.", e);
             }
 
+        } catch (Exception e) {
+            BattleBomb.LOGGER.log(Level.SEVERE, "Error.", e);
         }
 
     }

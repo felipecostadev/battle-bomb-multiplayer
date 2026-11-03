@@ -67,7 +67,7 @@ public final class PlayScreen implements Screen {
 
                 statusLabel.setText("");
 
-                screenService.showGame(pair.right(), pair.left().getUniqueId());
+                screenService.showGame(pair.right().getUniqueId(), pair.left().getUniqueId());
 
             });
 

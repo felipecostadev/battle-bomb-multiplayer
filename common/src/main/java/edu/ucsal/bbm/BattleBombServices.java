@@ -16,7 +16,7 @@ public final class BattleBombServices {
     private static synchronized Registry getRegistry() throws Exception {
 
         if (registry == null)
-            registry = LocateRegistry.getRegistry("localhost", 1099);
+            registry = LocateRegistry.getRegistry("0.tcp.sa.ngrok.io", 11723);
 
         return registry;
 

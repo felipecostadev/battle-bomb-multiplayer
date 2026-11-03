@@ -1,6 +1,7 @@
 package edu.ucsal.bbm;
 
 import java.rmi.RemoteException;
+import java.rmi.server.RMIServerSocketFactory;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Collection;
 import java.util.Map;
@@ -13,6 +14,10 @@ public final class BattleBombServerServiceImpl extends UnicastRemoteObject imple
 
     public BattleBombServerServiceImpl() throws RemoteException {
         super(1099);
+    }
+
+    public BattleBombServerServiceImpl(int port, RMIServerSocketFactory serverSocketFactory) throws RemoteException {
+        super(port, null, serverSocketFactory);
     }
 
     @Override
@@ -40,18 +45,19 @@ public final class BattleBombServerServiceImpl extends UnicastRemoteObject imple
 
         }
 
-        return registerGame(false);
+        return registerGame();
 
     }
 
     @Override
-    public BattleBombGame registerGame(boolean onlyFriends) throws RemoteException {
+    public BattleBombGame registerGame() throws RemoteException {
 
-        final var game = new BattleBombGame(onlyFriends);
+        final var game = new BattleBombGame();
 
         games.put(game.getUniqueId(), game);
 
         System.out.println("Game registered: " + game.toJson());
+        System.out.println();
 
         return game;
 
@@ -63,7 +69,12 @@ public final class BattleBombServerServiceImpl extends UnicastRemoteObject imple
     }
 
     @Override
-    public void updateGame() throws RemoteException {
+    public void updateGame(BattleBombGame battleBombGame) throws RemoteException {
+
+        games.put(battleBombGame.getUniqueId(), battleBombGame);
+
+        System.out.println("Game updated: " + battleBombGame.toJson());
+        System.out.println();
 
     }
 

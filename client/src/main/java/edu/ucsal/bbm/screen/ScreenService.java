@@ -67,8 +67,8 @@ public final class ScreenService {
 
     }
 
-    public void showGame(BattleBombGame battleBombGame, UUID uniqueId) {
-        show(new GameScreen(this, battleBombGame, uniqueId));
+    public void showGame(UUID gameId, UUID playerId) {
+        show(new GameScreen(this, gameId, playerId));
     }
 
 }

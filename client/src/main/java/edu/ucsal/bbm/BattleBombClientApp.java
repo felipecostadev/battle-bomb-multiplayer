@@ -1,4 +1,4 @@
-package edu.ucsal.bbm.client;
+package edu.ucsal.bbm;
 
 import edu.ucsal.bbm.element.Element;
 import edu.ucsal.bbm.screen.ScreenService;
@@ -9,7 +9,7 @@ import javafx.stage.Stage;
 import java.util.HashMap;
 import java.util.Map;
 
-public final class ClientApp extends Application {
+public final class BattleBombClientApp extends Application {
 
     public static final double TANK_SIZE = 64;
 

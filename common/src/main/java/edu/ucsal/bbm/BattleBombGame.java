@@ -22,8 +22,6 @@ public final class BattleBombGame implements Serializable {
 
     private final UUID uniqueId = UUID.randomUUID();
 
-    private final boolean onlyFriends;
-
     private long startTime;
     private long durationTime;
 
@@ -33,8 +31,7 @@ public final class BattleBombGame implements Serializable {
 
     private final ArrayList<UUID> players = new ArrayList<>();
 
-    public BattleBombGame(boolean onlyFriends) {
-        this.onlyFriends = onlyFriends;
+    public BattleBombGame() {
         this.teams.add(new BlueTeam());
         this.teams.add(new RedTeam());
 
@@ -53,6 +50,7 @@ public final class BattleBombGame implements Serializable {
         this.state = BattleBombGameState.MIDDLE_GAME;
 
         System.out.println("Game started (" + uniqueId + ") | Players: " + playerCount);
+        System.out.println();
 
     }
 

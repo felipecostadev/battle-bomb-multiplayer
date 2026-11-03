@@ -14,6 +14,6 @@ dependencies {
 
 tasks.shadowJar {
     manifest {
-        attributes["Main-Class"] = "BattleBombServer"
+        attributes["Main-Class"] = "edu.ucsal.bbm.BattleBombServer"
     }
 }

@@ -13,10 +13,10 @@ public interface BattleBombServerService extends Remote {
 
     BattleBombGame getAvailableGame() throws RemoteException;
 
-    BattleBombGame registerGame(boolean onlyFriends) throws RemoteException;
+    BattleBombGame registerGame() throws RemoteException;
 
     void unregisterGame() throws RemoteException;
 
-    void updateGame() throws RemoteException;
+    void updateGame(BattleBombGame battleBombGame) throws RemoteException;
 
 }

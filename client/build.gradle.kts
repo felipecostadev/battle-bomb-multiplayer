@@ -28,7 +28,7 @@ application {
 
 tasks.shadowJar {
     manifest {
-        attributes["Main-Class"] = "edu.ucsal.bbm.client.Client"
+        attributes["Main-Class"] = "edu.ucsal.bbm.BattleBombClient"
     }
 }
 
@@ -42,10 +42,9 @@ tasks.register<Exec>("jpackage") {
         "--type", "app-image",
         "--input", "build/libs",
         "--main-jar", archiveFileName,
-        "--main-class", "edu.ucsal.bbm.client.Client",
+        "--main-class", "edu.ucsal.bbm.BattleBombClient",
         "--name", "Battle Bomb Multiplayer",
         "--dest", "build/dist",
         "--icon", "src/main/resources/icon.ico"
-        // "--win-console",   // descomenta pra ver erros no console
     )
 }

@@ -21,13 +21,13 @@ public final class MainScreen implements Screen {
 
         final var play = Element.createButton("JOGAR", screenService::showPlay);
 
-        final var join = Element.createButton("ENTRAR", () -> {});
+       // final var join = Element.createButton("ENTRAR", () -> {});
 
         final var about = Element.createButton("SOBRE", screenService::showAbout);
 
         final var exit = Element.createButton("FECHAR", Platform::exit);
 
-        root.getChildren().addAll(title, play, join, about, exit);
+        root.getChildren().addAll(title, play, about, exit);
 
     }
 
