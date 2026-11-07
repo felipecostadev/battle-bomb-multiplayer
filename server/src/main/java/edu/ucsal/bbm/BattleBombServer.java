@@ -3,7 +3,10 @@ package edu.ucsal.bbm;
 import edu.ucsal.bbm.socket.NgrokServerSocketFactory;
 
 import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
 import java.util.logging.Level;
+
+import static edu.ucsal.bbm.BattleBomb.*;
 
 public final class BattleBombServer {
 
@@ -11,17 +14,33 @@ public final class BattleBombServer {
 
         try {
 
-            System.setProperty("java.rmi.server.hostname", "0.tcp.sa.ngrok.io");
+            Registry registry;
 
-            final var ngrokPort = 11723;
+            BattleBombChatServiceImpl battleBombChatServiceImpl;
+            BattleBombPlayerServiceImpl battleBombPlayerServiceImpl;
+            BattleBombServerServiceImpl battleBombServerServiceImpl;
 
-            final var ngrokServerSocketFactory = new NgrokServerSocketFactory(1099);
+            System.setProperty("java.rmi.server.hostname", EXTERNAL_ADDRESS);
 
-            final var registry = LocateRegistry.createRegistry(ngrokPort, null, ngrokServerSocketFactory);
+            if (USING_NGROK) {
 
-            final var battleBombChatServiceImpl = new BattleBombChatServiceImpl(ngrokPort, ngrokServerSocketFactory);
-            final var battleBombPlayerServiceImpl = new BattleBombPlayerServiceImpl(ngrokPort, ngrokServerSocketFactory);
-            final var battleBombServerServiceImpl = new BattleBombServerServiceImpl(ngrokPort, ngrokServerSocketFactory);
+                final var ngrokServerSocketFactory = new NgrokServerSocketFactory();
+
+                registry = LocateRegistry.createRegistry(EXTERNAL_PORT, null, ngrokServerSocketFactory);
+
+                battleBombChatServiceImpl = new BattleBombChatServiceImpl(ngrokServerSocketFactory);
+                battleBombPlayerServiceImpl = new BattleBombPlayerServiceImpl(ngrokServerSocketFactory);
+                battleBombServerServiceImpl = new BattleBombServerServiceImpl(ngrokServerSocketFactory);
+
+            } else {
+
+                registry = LocateRegistry.createRegistry(INTERNAL_PORT);
+
+                battleBombChatServiceImpl = new BattleBombChatServiceImpl();
+                battleBombPlayerServiceImpl = new BattleBombPlayerServiceImpl();
+                battleBombServerServiceImpl = new BattleBombServerServiceImpl();
+
+            }
 
             registry.rebind("BattleBombChatService", battleBombChatServiceImpl);
             registry.rebind("BattleBombPlayerService", battleBombPlayerServiceImpl);

@@ -8,16 +8,19 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.ArrayList;
 import java.util.List;
 
+import static edu.ucsal.bbm.BattleBomb.EXTERNAL_PORT;
+import static edu.ucsal.bbm.BattleBomb.INTERNAL_PORT;
+
 public final class BattleBombChatServiceImpl extends UnicastRemoteObject implements BattleBombChatService {
 
     private final ArrayList<ChatHistory> history = new ArrayList<>();
 
     public BattleBombChatServiceImpl() throws RemoteException {
-        super(1099);
+        super(INTERNAL_PORT);
     }
 
-    public BattleBombChatServiceImpl(int port, RMIServerSocketFactory serverSocketFactory) throws RemoteException {
-        super(port, null, serverSocketFactory);
+    public BattleBombChatServiceImpl(RMIServerSocketFactory serverSocketFactory) throws RemoteException {
+        super(EXTERNAL_PORT, null, serverSocketFactory);
     }
 
     @Override

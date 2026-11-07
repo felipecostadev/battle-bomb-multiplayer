@@ -16,8 +16,6 @@ public interface BattleBombPlayerService extends Remote {
 
     Pair<Player, BattleBombGame> registerPlayer(String name) throws Exception;
 
-    Pair<Player, BattleBombGame> registerPlayer(String name, UUID gameId) throws RemoteException;
-
     void unregisterPlayer(UUID uniqueId) throws RemoteException;
 
     void updatePlayer(Player player) throws RemoteException;

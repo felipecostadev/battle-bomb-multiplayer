@@ -6,6 +6,8 @@ import java.rmi.registry.Registry;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static edu.ucsal.bbm.BattleBomb.*;
+
 @SuppressWarnings("unchecked")
 public final class BattleBombServices {
 
@@ -16,7 +18,7 @@ public final class BattleBombServices {
     private static synchronized Registry getRegistry() throws Exception {
 
         if (registry == null)
-            registry = LocateRegistry.getRegistry("0.tcp.sa.ngrok.io", 11723);
+            registry = LocateRegistry.getRegistry(USING_NGROK ? EXTERNAL_ADDRESS : INTERNAL_ADDRESS, USING_NGROK ? EXTERNAL_PORT : INTERNAL_PORT);
 
         return registry;
 
@@ -33,6 +35,7 @@ public final class BattleBombServices {
         }
 
         return (T) service;
+
     }
 
     public static synchronized BattleBombChatService chatService() throws Exception {

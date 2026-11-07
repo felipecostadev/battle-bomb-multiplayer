@@ -196,9 +196,11 @@ public final class GameScreen implements Screen {
             if (game == null)
                 return;
 
+            final var playerService = BattleBombServices.playerService();
+
             for (final var uniqueId : game.getPlayers()) {
 
-                final var player = BattleBombServices.playerService().getPlayer(uniqueId);
+                final var player = playerService.getPlayer(uniqueId);
 
                 if (player == null)
                     continue;

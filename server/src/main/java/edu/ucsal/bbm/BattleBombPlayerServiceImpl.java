@@ -11,16 +11,19 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+import static edu.ucsal.bbm.BattleBomb.EXTERNAL_PORT;
+import static edu.ucsal.bbm.BattleBomb.INTERNAL_PORT;
+
 public final class BattleBombPlayerServiceImpl extends UnicastRemoteObject implements BattleBombPlayerService {
 
     private final Map<UUID, Player> players = new ConcurrentHashMap<>();
 
     public BattleBombPlayerServiceImpl() throws RemoteException {
-        super(1099);
+        super(INTERNAL_PORT);
     }
 
-    public BattleBombPlayerServiceImpl(int port, RMIServerSocketFactory serverSocketFactory) throws RemoteException {
-        super(port, null, serverSocketFactory);
+    public BattleBombPlayerServiceImpl(RMIServerSocketFactory serverSocketFactory) throws RemoteException {
+        super(EXTERNAL_PORT, null, serverSocketFactory);
     }
 
     @Override
@@ -57,11 +60,6 @@ public final class BattleBombPlayerServiceImpl extends UnicastRemoteObject imple
 
         return new Pair<>(player, game);
 
-    }
-
-    @Override
-    public Pair<Player, BattleBombGame> registerPlayer(String name, UUID gameId) throws RemoteException {
-        return null;
     }
 
     @Override
