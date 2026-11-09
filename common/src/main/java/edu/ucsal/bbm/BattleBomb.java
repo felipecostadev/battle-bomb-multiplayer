@@ -13,7 +13,7 @@ public final class BattleBomb {
     public static final int SCREEN_HEIGHT = 720;
 
     public static final int INTERNAL_PORT = 1099;
-    public static final int EXTERNAL_PORT = -1;
+    public static final int EXTERNAL_PORT = 13888;
 
     public static final String INTERNAL_ADDRESS = "localhost";
     public static final String EXTERNAL_ADDRESS = "0.tcp.sa.ngrok.io";
