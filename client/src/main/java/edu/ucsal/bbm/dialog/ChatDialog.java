@@ -62,6 +62,10 @@ public final class ChatDialog extends VBox {
 
     }
 
+    public boolean isOpen() {
+        return open;
+    }
+
     public void open() {
 
         open = true;
