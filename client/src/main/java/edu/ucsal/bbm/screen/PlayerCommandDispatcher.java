@@ -1,6 +1,7 @@
 package edu.ucsal.bbm.screen;
 
 import edu.ucsal.bbm.BattleBombPlayerService;
+import edu.ucsal.bbm.util.Position;
 import javafx.scene.input.KeyCode;
 
 import java.util.Set;
@@ -32,11 +33,27 @@ final class PlayerCommandDispatcher {
     }
 
     boolean submit(UUID playerId, KeyCode code) {
-        if (!MOVEMENT_KEYS.contains(code))
+        if (!isMovementKey(code))
             return false;
 
         executor.execute(() -> move(playerId, code));
         return true;
+    }
+
+    static boolean isMovementKey(KeyCode code) {
+        return MOVEMENT_KEYS.contains(code);
+    }
+
+    static void applyMovement(Position position, KeyCode code) {
+        switch (code) {
+            case W, UP -> position.subtract(0.0F, 5.0F, 0.0F);
+            case A, LEFT -> position.subtract(5.0F, 0.0F, 0.0F);
+            case S, DOWN -> position.add(0.0F, 5.0F, 0.0F);
+            case D, RIGHT -> position.add(5.0F, 0.0F, 0.0F);
+            case Q -> position.subtract(0.0F, 0.0F, 5.0F);
+            case SPACE -> position.add(0.0F, 0.0F, 5.0F);
+            default -> { }
+        }
     }
 
     private void move(UUID playerId, KeyCode code) {
@@ -46,15 +63,7 @@ final class PlayerCommandDispatcher {
                 return;
 
             final var position = player.getTeam().getMapPosition();
-            switch (code) {
-                case W, UP -> position.subtract(0.0F, 5.0F, 0.0F);
-                case A, LEFT -> position.subtract(5.0F, 0.0F, 0.0F);
-                case S, DOWN -> position.add(0.0F, 5.0F, 0.0F);
-                case D, RIGHT -> position.add(5.0F, 0.0F, 0.0F);
-                case Q -> position.subtract(0.0F, 0.0F, 5.0F);
-                case SPACE -> position.add(0.0F, 0.0F, 5.0F);
-                default -> { return; }
-            }
+            applyMovement(position, code);
 
             playerService.get().updatePlayer(player);
         } catch (Exception e) {

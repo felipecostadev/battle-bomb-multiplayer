@@ -124,6 +124,30 @@ class PlayScreenTest {
     }
 
     @Test
+    void stopDoesNotWaitForInFlightRegistration() throws Exception {
+        final var started = new CountDownLatch(1);
+        final var release = new CountDownLatch(1);
+        final var executor = Executors.newSingleThreadExecutor();
+        final var stopExecutor = Executors.newSingleThreadExecutor();
+        final var worker = new MatchmakingWorker(executor, () -> fakePlayerService(name -> {
+            started.countDown();
+            awaitUninterruptibly(release);
+            return pair();
+        }), Runnable::run, ignored -> {}, ignored -> {});
+
+        worker.start();
+        try {
+            assertTrue(worker.search("Kai"));
+            assertTrue(started.await(2, TimeUnit.SECONDS));
+            stopExecutor.submit(worker::stop).get(500, TimeUnit.MILLISECONDS);
+        } finally {
+            release.countDown();
+            worker.stop();
+            stopExecutor.shutdownNow();
+        }
+    }
+
+    @Test
     void failedRegistrationAllowsAnotherSearch() throws Exception {
         final var calls = new AtomicInteger();
         final var failureDelivered = new CountDownLatch(1);
@@ -162,7 +186,7 @@ class PlayScreenTest {
         assertTrue(await(() -> queuedUiAction.get() != null, 2));
         worker.stop();
 
-        assertTrue(executor.isTerminated());
+        assertTrue(await(executor::isTerminated, 2));
         queuedUiAction.get().run();
         assertEquals(0, navigations.get(), "a stale success callback must not navigate");
         assertEquals(0, unregisters.get(), "server cleanup remains out of scope for this client-only change");

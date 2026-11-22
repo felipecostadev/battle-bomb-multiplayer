@@ -8,6 +8,7 @@ import edu.ucsal.bbm.BattleBombServices;
 import edu.ucsal.bbm.BattleBombTimer;
 import edu.ucsal.bbm.entity.Player;
 import edu.ucsal.bbm.dialog.ChatDialog;
+import edu.ucsal.bbm.util.Position;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -20,11 +21,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
 import java.util.ArrayList;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 
@@ -47,7 +46,7 @@ public final class GameScreen implements Screen {
     private final ScheduledExecutorService networkExecutor;
     private final GameStatePoller statePoller;
     private final PlayerCommandDispatcher commandDispatcher;
-    private final AtomicReference<Map<UUID, Player>> pendingMovement = new AtomicReference<>(Map.of());
+    private final PlayerMovementPrediction movementPrediction = new PlayerMovementPrediction();
 
     private Scene scene;
 
@@ -77,7 +76,10 @@ public final class GameScreen implements Screen {
         this.commandDispatcher = new PlayerCommandDispatcher(
                 playerService,
                 networkExecutor,
-                error -> BattleBomb.LOGGER.log(Level.SEVERE, "Erro ao enviar comando.", error));
+                error -> {
+                    movementPrediction.clear();
+                    BattleBomb.LOGGER.log(Level.SEVERE, "Erro ao enviar comando.", error);
+                });
 
         final var canvas = new Canvas(SCREEN_WIDTH, SCREEN_HEIGHT);
         this.graphicsContext = canvas.getGraphicsContext2D();
@@ -179,17 +181,9 @@ public final class GameScreen implements Screen {
             if (player == null || player.getTeam() == null)
                 return;
 
-            final var position = player.getTeam().getMapPosition();
-            switch (code) {
-                case W, UP -> position.subtract(0.0F, 5.0F, 0.0F);
-                case A, LEFT -> position.subtract(5.0F, 0.0F, 0.0F);
-                case S, DOWN -> position.add(0.0F, 5.0F, 0.0F);
-                case D, RIGHT -> position.add(5.0F, 0.0F, 0.0F);
-                case Q -> position.subtract(0.0F, 0.0F, 5.0F);
-                case SPACE -> position.add(0.0F, 0.0F, 5.0F);
-                default -> { return; }
-            }
-
+            if (!PlayerCommandDispatcher.isMovementKey(code))
+                return;
+            movementPrediction.predict(player.getTeam().getMapPosition(), code);
             commandDispatcher.submit(playerId, code);
         });
     }
@@ -214,7 +208,10 @@ public final class GameScreen implements Screen {
             if (team == null)
                 continue;
 
-            final var mapPosition = team.getMapPosition();
+            final Position authoritativePosition = team.getMapPosition();
+            final var mapPosition = playerId.equals(player.getUniqueId())
+                    ? movementPrediction.resolve(authoritativePosition)
+                    : authoritativePosition;
             final var healthPosition = team.getHealthPosition();
             createTank(graphicsContext, mapPosition.getX(), mapPosition.getY(), mapPosition.getAngle(), team.getImageId(), Color.web(team.getColor()));
             createHealthBar(graphicsContext, healthPosition.getX(), healthPosition.getY(), player.getHealth());
