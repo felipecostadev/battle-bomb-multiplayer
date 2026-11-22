@@ -20,7 +20,7 @@ public final class BattleBombServer {
             BattleBombPlayerServiceImpl battleBombPlayerServiceImpl;
             BattleBombServerServiceImpl battleBombServerServiceImpl;
 
-            System.setProperty("java.rmi.server.hostname", EXTERNAL_ADDRESS);
+            System.setProperty("java.rmi.server.hostname", USING_NGROK ? EXTERNAL_ADDRESS : INTERNAL_ADDRESS);
 
             if (USING_NGROK) {
 
@@ -30,7 +30,8 @@ public final class BattleBombServer {
 
                 battleBombChatServiceImpl = new BattleBombChatServiceImpl(ngrokServerSocketFactory);
                 battleBombPlayerServiceImpl = new BattleBombPlayerServiceImpl(ngrokServerSocketFactory);
-                battleBombServerServiceImpl = new BattleBombServerServiceImpl(ngrokServerSocketFactory);
+                battleBombServerServiceImpl = new BattleBombServerServiceImpl(
+                        battleBombPlayerServiceImpl, ngrokServerSocketFactory);
 
             } else {
 
@@ -38,7 +39,7 @@ public final class BattleBombServer {
 
                 battleBombChatServiceImpl = new BattleBombChatServiceImpl();
                 battleBombPlayerServiceImpl = new BattleBombPlayerServiceImpl();
-                battleBombServerServiceImpl = new BattleBombServerServiceImpl();
+                battleBombServerServiceImpl = new BattleBombServerServiceImpl(battleBombPlayerServiceImpl);
 
             }
 

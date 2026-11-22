@@ -77,7 +77,7 @@ class PlayScreenTest {
             assertTrue(await(() -> queuedUiAction.get() != null, 2));
             queuedUiAction.get().run();
             assertEquals(0, navigations.get(), "callback queued before hide must be ignored when it eventually runs");
-            assertTrue(executor.isTerminated(), "hidden screen should terminate the worker");
+            assertTrue(await(executor::isTerminated, 2), "hidden screen should terminate the worker");
         } finally {
             release.countDown();
             worker.stop();

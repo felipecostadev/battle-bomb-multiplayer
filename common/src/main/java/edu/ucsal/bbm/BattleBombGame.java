@@ -1,6 +1,7 @@
 package edu.ucsal.bbm;
 
 import edu.ucsal.bbm.entity.Player;
+import edu.ucsal.bbm.entity.Bullet;
 import edu.ucsal.bbm.team.BlueTeam;
 import edu.ucsal.bbm.team.RedTeam;
 import edu.ucsal.bbm.team.Team;
@@ -11,7 +12,9 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Getter
 @Setter
@@ -30,6 +33,8 @@ public final class BattleBombGame implements Serializable {
     private final ArrayList<Team> teams = new ArrayList<>();
 
     private final ArrayList<UUID> players = new ArrayList<>();
+
+    private final CopyOnWriteArrayList<Bullet> bullets = new CopyOnWriteArrayList<>();
 
     public BattleBombGame() {
         this.teams.add(new BlueTeam());
@@ -71,6 +76,27 @@ public final class BattleBombGame implements Serializable {
 
     public void removePlayer(UUID uniqueId) {
         players.remove(uniqueId);
+    }
+
+    public List<Bullet> getBullets() {
+        return List.copyOf(bullets);
+    }
+
+    public void addBullet(Bullet bullet) {
+        bullets.add(bullet);
+    }
+
+    public void replaceBullet(Bullet current, Bullet next) {
+        if (bullets.remove(current))
+            bullets.add(next);
+    }
+
+    public void removeBullet(Bullet bullet) {
+        bullets.remove(bullet);
+    }
+
+    public void clearBullets() {
+        bullets.clear();
     }
 
     public String toJson() {
