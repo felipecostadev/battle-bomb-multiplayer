@@ -8,6 +8,19 @@ plugins {
 group = "edu.ucsal"
 version = "26.1.1"
 
+javafx {
+    version = "17"
+    modules = listOf("javafx.controls")
+}
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
+}
+
+application {
+    mainClass.set("BattleBombClient")
+}
+
 dependencies {
 
     implementation(project(":common"))
@@ -22,15 +35,6 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-}
-
-javafx {
-    version = "21"
-    modules = listOf("javafx.controls")
-}
-
-application {
-    mainClass.set("Client")
 }
 
 tasks.shadowJar {

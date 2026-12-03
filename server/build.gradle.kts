@@ -6,6 +6,10 @@ plugins {
 group = "edu.ucsal"
 version = "26.1.1"
 
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
+}
+
 dependencies {
 
     implementation(project(":common"))
