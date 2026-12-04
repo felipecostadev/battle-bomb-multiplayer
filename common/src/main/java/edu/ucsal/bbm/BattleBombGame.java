@@ -1,6 +1,7 @@
 package edu.ucsal.bbm;
 
 import edu.ucsal.bbm.entity.Player;
+import edu.ucsal.bbm.entity.Bullet;
 import edu.ucsal.bbm.team.BlueTeam;
 import edu.ucsal.bbm.team.RedTeam;
 import edu.ucsal.bbm.team.Team;
@@ -11,7 +12,9 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 @Getter
 @Setter
@@ -31,6 +34,8 @@ public final class BattleBombGame implements Serializable {
 
     private final ArrayList<UUID> players = new ArrayList<>();
 
+    private final CopyOnWriteArrayList<Bullet> bullets = new CopyOnWriteArrayList<>();
+
     public BattleBombGame() {
         this.teams.add(new BlueTeam());
         this.teams.add(new RedTeam());
@@ -49,7 +54,7 @@ public final class BattleBombGame implements Serializable {
 
         this.state = BattleBombGameState.MIDDLE_GAME;
 
-        System.out.println("Game started (" + uniqueId + ") | Players: " + playerCount);
+        System.out.println("Game \"" + uniqueId + "\" started!");
         System.out.println();
 
     }
@@ -61,7 +66,7 @@ public final class BattleBombGame implements Serializable {
         if (!players.contains(uniqueId))
             players.add(uniqueId);
 
-        final var team = teams.getLast();
+        final var team = teams.get(teams.size() - 1);
         teams.remove(team);
 
         if (!player.hasTeam())
@@ -71,6 +76,27 @@ public final class BattleBombGame implements Serializable {
 
     public void removePlayer(UUID uniqueId) {
         players.remove(uniqueId);
+    }
+
+    public List<Bullet> getBullets() {
+        return List.copyOf(bullets);
+    }
+
+    public void addBullet(Bullet bullet) {
+        bullets.add(bullet);
+    }
+
+    public void replaceBullet(Bullet current, Bullet next) {
+        if (bullets.remove(current))
+            bullets.add(next);
+    }
+
+    public void removeBullet(Bullet bullet) {
+        bullets.remove(bullet);
+    }
+
+    public void clearBullets() {
+        bullets.clear();
     }
 
     public String toJson() {

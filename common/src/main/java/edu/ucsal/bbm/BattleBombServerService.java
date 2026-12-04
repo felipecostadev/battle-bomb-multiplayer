@@ -19,4 +19,6 @@ public interface BattleBombServerService extends Remote {
 
     void updateGame(BattleBombGame battleBombGame) throws RemoteException;
 
+    boolean shoot(UUID gameId, UUID playerId) throws RemoteException;
+
 }

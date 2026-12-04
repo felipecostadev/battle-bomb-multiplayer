@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "edu.ucsal"
-version = "26.1.1"
+version = "26.2.3"
 
 dependencies {
 

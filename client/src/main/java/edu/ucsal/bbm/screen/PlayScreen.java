@@ -3,14 +3,15 @@ package edu.ucsal.bbm.screen;
 import edu.ucsal.bbm.BattleBomb;
 import edu.ucsal.bbm.BattleBombServices;
 import edu.ucsal.bbm.element.Element;
-import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
-import javafx.util.Duration;
 
+import java.util.concurrent.Executors;
 import java.util.logging.Level;
 
 public final class PlayScreen implements Screen {
@@ -22,6 +23,8 @@ public final class PlayScreen implements Screen {
     private final Label statusLabel = Element.createText("", 20);
 
     private final ScreenService screenService;
+    private MatchmakingWorker matchmakingWorker;
+    private boolean visible;
 
     public PlayScreen(ScreenService screenService) {
 
@@ -47,47 +50,59 @@ public final class PlayScreen implements Screen {
     }
 
     private void searchMatch() {
-
+        if (matchmakingWorker == null)
+            return;
         final var name = nickField.getText().trim();
-
         if (name.isEmpty()) {
             statusLabel.setText("Digite um nick para continuar.");
             return;
         }
-
-        final var delay = new PauseTransition(Duration.seconds(0.5D));
-
         statusLabel.setText("Procurando partida...");
+        if (!matchmakingWorker.search(name))
+            statusLabel.setText("Já procurando...");
+    }
 
-        try {
-
-            final var pair = BattleBombServices.playerService().registerPlayer(name);
-
-            delay.setOnFinished(ignore -> {
-
-                statusLabel.setText("");
-
-                screenService.showGame(pair.right().getUniqueId(), pair.left().getUniqueId());
-
-            });
-
-        } catch (Exception e) {
-
-            BattleBomb.LOGGER.log(Level.SEVERE, "Error find match.", e);
-
-            statusLabel.setText("Nenhum servidor encontrado!");
-
-            delay.setOnFinished(ignore -> statusLabel.setText(""));
-
-        }
-
-        delay.play();
-
+    @Override
+    public void show(Scene scene) {
+        this.visible = true;
+        this.matchmakingWorker = new MatchmakingWorker(
+                Executors.newSingleThreadExecutor(runnable -> {
+                    final var thread = new Thread(runnable, "battle-bomb-matchmaking");
+                    thread.setDaemon(true);
+                    return thread;
+                }),
+                () -> {
+                    try {
+                        return BattleBombServices.playerService();
+                    } catch (Exception e) {
+                        throw new IllegalStateException("Unable to resolve player service", e);
+                    }
+                },
+                Platform::runLater,
+                pair -> {
+                    if (!visible)
+                        return;
+                    statusLabel.setText("");
+                    screenService.showGame(pair.right().getUniqueId(), pair.left().getUniqueId());
+                },
+                error -> {
+                    BattleBomb.LOGGER.log(Level.SEVERE, "Error find match.", error);
+                    if (visible)
+                        statusLabel.setText("Nenhum servidor encontrado!");
+                });
+        matchmakingWorker.start();
     }
 
     @Override
     public Parent root() {
         return root;
+    }
+
+    @Override
+    public void hide() {
+        visible = false;
+        if (matchmakingWorker != null)
+            matchmakingWorker.stop();
     }
 
 }

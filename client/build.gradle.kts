@@ -6,24 +6,35 @@ plugins {
 }
 
 group = "edu.ucsal"
-version = "26.1.1"
+version = "26.2.8"
+
+javafx {
+    version = "17"
+    modules = listOf("javafx.controls")
+}
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
+}
+
+application {
+    mainClass.set("BattleBombClient")
+}
 
 dependencies {
 
     implementation(project(":common"))
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.4")
 
     compileOnly(build.libs.lombok)
     annotationProcessor(build.libs.lombok)
 
 }
 
-javafx {
-    version = "21"
-    modules = listOf("javafx.controls")
-}
-
-application {
-    mainClass.set("Client")
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.shadowJar {
