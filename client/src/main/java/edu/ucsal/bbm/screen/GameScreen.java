@@ -193,6 +193,11 @@ public final class GameScreen implements Screen {
             if (chatDialog.isOpen())
                 return;
 
+            final var game = statePoller.snapshot().game();
+
+            if (game.getState() == BattleBombGameState.WAITING)
+                return;
+
             final var code = event.getCode();
 
             if (code == KeyCode.ENTER) {
@@ -220,7 +225,8 @@ public final class GameScreen implements Screen {
                 return;
             switch (event.getButton()) {
                 case PRIMARY -> shotCommandDispatcher.submit(gameId, playerId);
-                case SECONDARY -> { }
+                case SECONDARY -> {
+                }
             }
         });
     }
@@ -410,8 +416,12 @@ public final class GameScreen implements Screen {
     private String gameStatus() {
         final var snapshot = statePoller.snapshot();
         final var game = snapshot.game();
+
         if (game == null)
             return "CONECTANDO...";
+
+        final var durationTime = game.getDurationTime();
+
         return switch (game.getState()) {
             case WAITING -> "AGUARDANDO JOGADOR";
             case MIDDLE_GAME -> "DUELO EM ANDAMENTO";
@@ -419,7 +429,7 @@ public final class GameScreen implements Screen {
                     .filter(Player::isAlive)
                     .map(Player::getName)
                     .findFirst()
-                    .map(name -> "VITORIA: " + name)
+                    .map(name -> "VITÓRIA: " + name + " (" + durationTime + "s)")
                     .orElse("FIM DE JOGO");
         };
     }
@@ -429,7 +439,7 @@ public final class GameScreen implements Screen {
         graphicsContext.setFill(Color.web("#A7B7A9"));
         graphicsContext.setFont(Font.font("Monospaced", FontWeight.BOLD, 12));
         graphicsContext.setTextAlign(TextAlignment.CENTER);
-        graphicsContext.fillText("WASD / SETAS: MOVER     Q / ESPACO: GIRAR     CLIQUE ESQUERDO: ATIRAR     ENTER: CHAT     ESC: MENU",
+        graphicsContext.fillText("WASD / SETAS: MOVER         C / V: GIRAR     CLIQUE ESQUERDO: ATIRAR     ENTER: CHAT     ESC: MENU",
                 SCREEN_WIDTH / 2.0, SCREEN_HEIGHT - 10);
         graphicsContext.restore();
     }

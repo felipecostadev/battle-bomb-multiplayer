@@ -15,7 +15,7 @@ public final class BattleBomb {
     public static final int INTERNAL_PORT = 1099;
     public static final int EXTERNAL_PORT = 23313;
 
-    public static final String INTERNAL_ADDRESS = "localhost";
+    public static final String INTERNAL_ADDRESS = "10.8.185.6";
     public static final String EXTERNAL_ADDRESS = "0.tcp.sa.ngrok.io";
 
     public static final Logger LOGGER = Logger.getLogger(BattleBomb.class.getName());

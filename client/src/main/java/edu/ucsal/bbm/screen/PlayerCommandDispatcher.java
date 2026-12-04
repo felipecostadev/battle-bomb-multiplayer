@@ -12,14 +12,22 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+import static edu.ucsal.bbm.BattleBomb.SCREEN_WIDTH;
+
 final class PlayerCommandDispatcher {
+
+    private static final float TANK_RADIUS = 32.0F;
+    private static final float MIN_X = 28.0F + TANK_RADIUS;
+    private static final float MAX_X = SCREEN_WIDTH - 28.0F - TANK_RADIUS;
+    private static final float MIN_Y = 100.0F + TANK_RADIUS;
+    private static final float MAX_Y = 100.0F + 580.0F - TANK_RADIUS;
 
     private static final Set<KeyCode> MOVEMENT_KEYS = Set.of(
             KeyCode.W, KeyCode.UP,
             KeyCode.A, KeyCode.LEFT,
             KeyCode.S, KeyCode.DOWN,
             KeyCode.D, KeyCode.RIGHT,
-            KeyCode.Q, KeyCode.SPACE);
+            KeyCode.C, KeyCode.V);
 
     private final Supplier<BattleBombPlayerService> playerService;
     private final ScheduledExecutorService executor;
@@ -55,15 +63,20 @@ final class PlayerCommandDispatcher {
     }
 
     static void applyMovement(Position position, KeyCode code) {
+
         switch (code) {
             case W, UP -> position.subtract(0.0F, 5.0F, 0.0F);
             case A, LEFT -> position.subtract(5.0F, 0.0F, 0.0F);
             case S, DOWN -> position.add(0.0F, 5.0F, 0.0F);
             case D, RIGHT -> position.add(5.0F, 0.0F, 0.0F);
-            case Q -> position.subtract(0.0F, 0.0F, 5.0F);
-            case SPACE -> position.add(0.0F, 0.0F, 5.0F);
+            case C -> position.subtract(0.0F, 0.0F, 5.0F);
+            case V -> position.add(0.0F, 0.0F, 5.0F);
             default -> { }
         }
+
+        position.setX(Math.max(MIN_X, Math.min(MAX_X, position.getX())));
+        position.setY(Math.max(MIN_Y, Math.min(MAX_Y, position.getY())));
+
     }
 
     private void move(UUID playerId, List<KeyCode> codes) {

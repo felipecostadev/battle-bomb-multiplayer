@@ -22,7 +22,7 @@ public final class AboutScreen implements Screen {
 
         final var about = Element.createText("SOBRE", 48);
 
-        final var project = Element.createText("Battle Bomb Multiplayer é um jogo de duelo entre canhões (baseado nos títulos: Asteroids - 1979, Battle City - 1985) desenvolvido na Universidade Católica do Salvador para a disciplina de Sistemas Distribuídos usando protocolos de comunicação remota (RMI/gRPC) no Java 25.", 22);
+        final var project = Element.createText("Battle Bomb Multiplayer é um jogo de duelo entre canhões (baseado nos títulos: Asteroids - 1979, Battle City - 1985) desenvolvido na Universidade Católica do Salvador para a disciplina de Sistemas Distribuídos usando RMI no Java 17.", 22);
 
         final var students = Element.createText("\nAlunos:\n- Kaique Silva Aquino\n- Felipe Costa Gomes Menezes", 22);
 
