@@ -30,8 +30,7 @@ public final class BattleBombServer {
 
                 battleBombChatServiceImpl = new BattleBombChatServiceImpl(ngrokServerSocketFactory);
                 battleBombPlayerServiceImpl = new BattleBombPlayerServiceImpl(ngrokServerSocketFactory);
-                battleBombServerServiceImpl = new BattleBombServerServiceImpl(
-                        battleBombPlayerServiceImpl, ngrokServerSocketFactory);
+                battleBombServerServiceImpl = new BattleBombServerServiceImpl(battleBombPlayerServiceImpl, ngrokServerSocketFactory);
 
             } else {
 

@@ -91,9 +91,6 @@ public final class BattleBombServerServiceImpl extends UnicastRemoteObject imple
 
         games.put(battleBombGame.getUniqueId(), battleBombGame);
 
-        System.out.println("Game updated: " + battleBombGame.toJson());
-        System.out.println();
-
     }
 
     @Override

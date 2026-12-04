@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "edu.ucsal"
-version = "26.1.1"
+version = "26.2.8"
 
 javafx {
     version = "17"

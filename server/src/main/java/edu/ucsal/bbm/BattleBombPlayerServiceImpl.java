@@ -77,9 +77,6 @@ public final class BattleBombPlayerServiceImpl extends UnicastRemoteObject imple
 
         players.put(player.getUniqueId(), player);
 
-        System.out.println("Player updated: " + player.toJson());
-        System.out.println();
-
     }
 
 }

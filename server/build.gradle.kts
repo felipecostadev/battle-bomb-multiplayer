@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "edu.ucsal"
-version = "26.1.1"
+version = "26.1.6"
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(17))

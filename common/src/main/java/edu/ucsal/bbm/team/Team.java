@@ -10,8 +10,6 @@ public interface Team {
 
     String getColor();
 
-    Position getMapPosition();
-
-    Position getHealthPosition();
+    Position getPosition();
 
 }

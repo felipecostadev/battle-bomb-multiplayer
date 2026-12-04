@@ -20,15 +20,13 @@ public final class RedTeam implements Team, Serializable {
     private final String name;
     private final String color;
 
-    private final Position mapPosition;
-    private final Position healthPosition;
+    private final Position position;
 
     public RedTeam() {
         this.imageId = 1;
         this.name = "Vermelho";
         this.color = "#904E4E";
-        this.mapPosition = new Position(SCREEN_WIDTH - 150.0F, SCREEN_HEIGHT / 2.0F, 90.0F);
-        this.healthPosition = new Position(SCREEN_WIDTH - 180.0F, 20.0F);
+        this.position = new Position(SCREEN_WIDTH - 150.0F, SCREEN_HEIGHT / 2.0F, 0.0F);
     }
 
 }

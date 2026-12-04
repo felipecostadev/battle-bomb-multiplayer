@@ -1,14 +1,9 @@
 package edu.ucsal.bbm.screen;
 
-import edu.ucsal.bbm.BattleBomb;
-import edu.ucsal.bbm.BattleBombGame;
-import edu.ucsal.bbm.BattleBombPlayerService;
-import edu.ucsal.bbm.BattleBombServerService;
-import edu.ucsal.bbm.BattleBombServices;
-import edu.ucsal.bbm.BattleBombTimer;
+import edu.ucsal.bbm.*;
+import edu.ucsal.bbm.dialog.ChatDialog;
 import edu.ucsal.bbm.entity.Bullet;
 import edu.ucsal.bbm.entity.Player;
-import edu.ucsal.bbm.dialog.ChatDialog;
 import edu.ucsal.bbm.util.Position;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -24,6 +19,8 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -37,6 +34,7 @@ import static edu.ucsal.bbm.BattleBombClientApp.TANK_SIZE;
 
 public final class GameScreen implements Screen {
 
+    private static final long MOVE_INTERVAL_NANOS = 33_000_000L;
     private static final long POLL_INTERVAL_MILLIS = 100;
     private static final double ARENA_X = 28;
     private static final double ARENA_Y = 100;
@@ -64,6 +62,10 @@ public final class GameScreen implements Screen {
     private final PlayerMovementPrediction movementPrediction = new PlayerMovementPrediction();
 
     private Scene scene;
+
+    private long lastMoveSentNanos;
+
+    private final Set<KeyCode> pressedKeys = EnumSet.noneOf(KeyCode.class);
 
     public GameScreen(ScreenService screenManager, UUID gameId, UUID playerId) {
         this(screenManager, gameId, playerId,
@@ -128,19 +130,24 @@ public final class GameScreen implements Screen {
         });
     }
 
-    private GameStatePoller.Snapshot fetchState(
-            BattleBombServerService serverService,
-            BattleBombPlayerService playerService) throws Exception {
-        final BattleBombGame game = serverService.getGame(gameId);
+    private GameStatePoller.Snapshot fetchState(BattleBombServerService serverService, BattleBombPlayerService playerService) throws Exception {
+
+        final var game = serverService.getGame(gameId);
+
         if (game == null)
             return GameStatePoller.Snapshot.empty();
 
         final var players = new ArrayList<Player>();
-        for (final UUID id : game.getPlayers()) {
+
+        for (final var id : game.getPlayers()) {
+
             final var player = playerService.getPlayer(id);
+
             if (player != null)
                 players.add(player);
+
         }
+
         return new GameStatePoller.Snapshot(game, players);
     }
 
@@ -165,6 +172,7 @@ public final class GameScreen implements Screen {
         gameLoop.stop();
         if (scene != null) {
             scene.setOnKeyPressed(null);
+            scene.setOnKeyReleased(null);
             scene.setOnMousePressed(null);
         }
     }
@@ -179,32 +187,31 @@ public final class GameScreen implements Screen {
     }
 
     private void registerKeyboard(Scene scene) {
+
         scene.setOnKeyPressed(event -> {
+
             if (chatDialog.isOpen())
                 return;
 
             final var code = event.getCode();
+
             if (code == KeyCode.ENTER) {
+                pressedKeys.clear();
                 chatDialog.open();
                 return;
             }
+
             if (code == KeyCode.ESCAPE) {
                 screenManager.showMain();
                 return;
             }
 
-            final var player = statePoller.snapshot().players().stream()
-                    .filter(candidate -> playerId.equals(candidate.getUniqueId()))
-                    .findFirst()
-                    .orElse(null);
-            if (player == null || player.getTeam() == null)
-                return;
+            if (PlayerCommandDispatcher.isMovementKey(code))
+                pressedKeys.add(code);
 
-            if (!PlayerCommandDispatcher.isMovementKey(code))
-                return;
-            movementPrediction.predict(player.getTeam().getMapPosition(), code);
-            commandDispatcher.submit(playerId, code);
         });
+
+        scene.setOnKeyReleased(event -> pressedKeys.remove(event.getCode()));
     }
 
     private void registerMouse(Scene scene) {
@@ -218,7 +225,43 @@ public final class GameScreen implements Screen {
         });
     }
 
+    private void sendHeldMovement() {
+        if (pressedKeys.isEmpty())
+            return;
+
+        final var window = scene == null ? null : scene.getWindow();
+
+        if (chatDialog.isOpen() || (window != null && !window.isFocused())) {
+            pressedKeys.clear();
+            return;
+        }
+
+        final var now = System.nanoTime();
+
+        if (now - lastMoveSentNanos < MOVE_INTERVAL_NANOS)
+            return;
+
+        lastMoveSentNanos = now;
+
+        final var player = statePoller.snapshot().players().stream()
+                .filter(candidate -> playerId.equals(candidate.getUniqueId()))
+                .findFirst()
+                .orElse(null);
+
+        if (player == null || player.getTeam() == null)
+            return;
+
+        final var keys = EnumSet.copyOf(pressedKeys);
+
+        movementPrediction.predict(player.getTeam().getPosition(), keys);
+        commandDispatcher.submit(playerId, keys);
+
+    }
+
     private void draw(GraphicsContext graphicsContext) {
+
+        sendHeldMovement();
+
         drawArena(graphicsContext);
         drawHud(graphicsContext);
 
@@ -233,7 +276,7 @@ public final class GameScreen implements Screen {
             if (team == null)
                 continue;
 
-            final Position authoritativePosition = team.getMapPosition();
+            final Position authoritativePosition = team.getPosition();
             final var mapPosition = playerId.equals(player.getUniqueId())
                     ? movementPrediction.resolve(authoritativePosition)
                     : authoritativePosition;
@@ -394,7 +437,7 @@ public final class GameScreen implements Screen {
     private void createTank(GraphicsContext graphicsContext, float x, float y, float angle, byte imageId, Color fallback) {
         graphicsContext.save();
         graphicsContext.translate(x, y);
-        graphicsContext.rotate(angle + 90);
+        graphicsContext.rotate(angle - 90);
         final var image = TANK_IMAGES.get(imageId);
         if (image != null) {
             final var width = TANK_SIZE;

@@ -62,10 +62,6 @@ public final class ChatDialog extends VBox {
 
     }
 
-    public boolean isOpen() {
-        return open;
-    }
-
     public void open() {
 
         open = true;
@@ -120,7 +116,7 @@ public final class ChatDialog extends VBox {
         children.add(textFlow);
 
         if (children.size() > 100)
-            children.removeFirst();
+            children.remove(0);
 
         if (!open) {
             setHistoryVisible(true);

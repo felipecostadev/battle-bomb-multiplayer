@@ -54,7 +54,7 @@ public final class BattleBombGame implements Serializable {
 
         this.state = BattleBombGameState.MIDDLE_GAME;
 
-        System.out.println("Game started (" + uniqueId + ") | Players: " + playerCount);
+        System.out.println("Game \"" + uniqueId + "\" started!");
         System.out.println();
 
     }
@@ -66,7 +66,7 @@ public final class BattleBombGame implements Serializable {
         if (!players.contains(uniqueId))
             players.add(uniqueId);
 
-        final var team = teams.getLast();
+        final var team = teams.get(teams.size() - 1);
         teams.remove(team);
 
         if (!player.hasTeam())

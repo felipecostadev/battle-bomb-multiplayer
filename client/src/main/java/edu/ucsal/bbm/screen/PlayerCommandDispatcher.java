@@ -4,6 +4,8 @@ import edu.ucsal.bbm.BattleBombPlayerService;
 import edu.ucsal.bbm.util.Position;
 import javafx.scene.input.KeyCode;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ScheduledExecutorService;
@@ -33,10 +35,18 @@ final class PlayerCommandDispatcher {
     }
 
     boolean submit(UUID playerId, KeyCode code) {
-        if (!isMovementKey(code))
+        return submit(playerId, List.of(code));
+    }
+
+    boolean submit(UUID playerId, Collection<KeyCode> codes) {
+
+        final var movements = codes.stream().filter(PlayerCommandDispatcher::isMovementKey).toList();
+
+        if (movements.isEmpty())
             return false;
 
-        executor.execute(() -> move(playerId, code));
+        executor.execute(() -> move(playerId, movements));
+
         return true;
     }
 
@@ -56,18 +66,25 @@ final class PlayerCommandDispatcher {
         }
     }
 
-    private void move(UUID playerId, KeyCode code) {
+    private void move(UUID playerId, List<KeyCode> codes) {
         try {
+
             final var player = playerService.get().getPlayer(playerId);
+
             if (player == null || player.getTeam() == null)
                 return;
 
-            final var position = player.getTeam().getMapPosition();
-            applyMovement(position, code);
+            final var position = player.getTeam().getPosition();
+
+            for (final var code : codes)
+                applyMovement(position, code);
 
             playerService.get().updatePlayer(player);
+
         } catch (Exception e) {
             onError.accept(e);
         }
+
     }
+
 }

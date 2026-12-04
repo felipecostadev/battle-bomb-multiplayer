@@ -39,7 +39,7 @@ final class ProjectileEngine {
         if (game.getBullets().stream().anyMatch(bullet -> shooter.getUniqueId().equals(bullet.getShooterId())))
             return false;
 
-        final Position position = shooter.getTeam().getMapPosition();
+        final Position position = shooter.getTeam().getPosition();
         final var angle = Math.toRadians(position.getAngle());
         final var directionX = (float) Math.cos(angle);
         final var directionY = (float) Math.sin(angle);
@@ -101,7 +101,7 @@ final class ProjectileEngine {
     }
 
     private boolean collides(Bullet bullet, Player player) {
-        final var position = player.getTeam().getMapPosition();
+        final var position = player.getTeam().getPosition();
         final var collisionRadius = TANK_HITBOX_RADIUS + PROJECTILE_RADIUS;
         return Math.abs(bullet.getX() - position.getX()) <= collisionRadius
                 && Math.abs(bullet.getY() - position.getY()) <= collisionRadius;

@@ -72,7 +72,7 @@ class ProjectileEngineTest {
     }
 
     private static void setPosition(Team team, float x, float y, float angle) {
-        final Position position = team.getMapPosition();
+        final Position position = team.getPosition();
         position.setX(x);
         position.setY(y);
         position.setAngle(angle);

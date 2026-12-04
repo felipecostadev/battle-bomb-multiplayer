@@ -47,8 +47,8 @@ class PlayerCommandDispatcherTest {
             assertTrue(dispatcher.submit(player.getUniqueId(), KeyCode.W));
             assertTrue(updateFinished.await(2, TimeUnit.SECONDS));
             assertTrue(callWasBackground.get());
-            assertEquals(355.0F, updatedPlayer.get().getTeam().getMapPosition().getY());
-            assertEquals(-90.0F, updatedPlayer.get().getTeam().getMapPosition().getAngle());
+            assertEquals(355.0F, updatedPlayer.get().getTeam().getPosition().getY());
+            assertEquals(-90.0F, updatedPlayer.get().getTeam().getPosition().getAngle());
         } finally {
             executor.shutdownNow();
         }
